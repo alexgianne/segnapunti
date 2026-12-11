@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
@@ -1377,10 +1377,8 @@
           if (fmt === '4_fixed' && nextPlayed >= 4) willFinishMatch = true;
 
           const promptMsg = willFinishMatch
-            ? `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!
-Vuoi chiudere il set e terminare l'incontro (${nextSetsA} - ${nextSetsB})?`
-            : `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!
-Vuoi chiudere il set e passare al successivo?`;
+            ? `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!\nVuoi chiudere il set e terminare l'incontro (${nextSetsA} - ${nextSetsB})?`
+            : `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!\nVuoi chiudere il set e passare al successivo?`;
 
           if (confirm(promptMsg)) {
             closeCurrentSet(winner);
@@ -1479,8 +1477,7 @@ Vuoi chiudere il set e passare al successivo?`;
             alert(`PARTITA TERMINATA IN PAREGGIO (${state.teams.A.sets} - ${state.teams.B.sets})!`);
           } else {
             const winTeam = state.teams[outcome.winner].name;
-            alert(`PARTITA TERMINATA!
-Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
+            alert(`PARTITA TERMINATA!\nVince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
           }
         }, 120);
       }
@@ -1833,3 +1830,8 @@ Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+print("File index.html creato con successo.")
