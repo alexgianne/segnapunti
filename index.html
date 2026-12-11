@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabellone Segnapunti Pallavolo</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0b1120;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent-gold: #facc15;
+      --team-a-color: #ef4444;
+      --team-b-color: #3b82f6;
+      --btn-hover: #334155;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* TOP BAR */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.5rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--accent-gold);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    button, select, input[type="number"], input[type="text"] {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--btn-hover);
+      border-color: #475569;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    .btn-danger {
+      background-color: rgba(220, 38, 38, 0.2);
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: #dc2626;
+      color: #fff;
+    }
+
+    /* MAIN BOARD */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.85rem;
+      padding: 0.75rem 1rem;
+      align-items: stretch;
+    }
+
+    .team-panel {
+      background-color: var(--bg-panel);
+      border-radius: 14px;
+      border: 3px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.9rem 1.1rem;
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      min-width: 0;
+    }
+
+    .team-panel.serving {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 4px solid var(--team-color, #64748b);
+    }
+
+    .team-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .color-picker {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    /* LOGO SQUADRA */
+    .logo-slot {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      background-color: var(--bg-dark);
+      border: 2px dashed #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.12s;
+    }
+
+    .logo-slot:hover {
+      border-color: var(--accent-gold);
+      transform: scale(1.03);
+    }
+
+    .logo-slot.has-logo {
+      border-style: solid;
+      border-color: var(--border-color);
+      background-color: #ffffff;
+    }
+
+    .logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 3px;
+      display: none;
+    }
+
+    .logo-slot.has-logo img {
+      display: block;
+    }
+
+    .logo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .logo-placeholder svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .logo-slot.has-logo .logo-placeholder {
+      display: none;
+    }
+
+    .logo-remove-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: rgba(15, 23, 42, 0.85);
+      color: #fca5a5;
+      border: 1px solid #dc2626;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 3;
+    }
+
+    .logo-slot.has-logo:hover .logo-remove-btn {
+      display: flex;
+    }
+
+    .logo-remove-btn:hover {
+      background-color: #dc2626;
+      color: #fff;
+    }
+
+    .team-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: clamp(1.6rem, 3.2vw, 2.75rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      width: 100%;
+      padding: 0.15rem 0.35rem;
+      border-radius: 6px;
+      cursor: text;
+      letter-spacing: 0.5px;
+    }
+
+    .team-name-input:hover, .team-name-input:focus {
+      background-color: var(--bg-dark);
+      border-color: var(--border-color);
+      outline: none;
+    }
+
+    .serve-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background-color: var(--bg-dark);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .team-panel.serving .serve-badge {
+      background-color: var(--accent-gold);
+      color: #0f172a;
+      border-color: var(--accent-gold);
+    }
+
+    .serve-icon {
+      font-size: 1.1rem;
+      display: inline-block;
+    }
+
+    /* SCORE DISPLAY - MASSIMIZZATO PER TV PALESTRA */
+    .score-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem 0;
+      min-height: 0;
+    }
+
+    .score-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 18px;
+      width: 100%;
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(8.5rem, 23vw, 21rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .score-box:hover {
+      background-color: #111a2e;
+    }
+
+    .score-box:active {
+      transform: scale(0.985);
+    }
+
+    .set-point-tag {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background-color: var(--accent-gold);
+      color: #0f172a;
+      font-size: clamp(0.85rem, 1.3vw, 1.1rem);
+      font-weight: 900;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+      display: none;
+      z-index: 2;
+    }
+
+    .set-point-tag.visible {
+      display: block;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .score-actions {
+      display: flex;
+      gap: 0.65rem;
+      width: 100%;
+      margin-top: 0.55rem;
+    }
+
+    .btn-score-plus {
+      flex: 3;
+      padding: 0.65rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background-color: var(--team-color, #2563eb);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-score-plus:hover:not(:disabled) {
+      filter: brightness(1.12);
+      background-color: var(--team-color, #2563eb);
+    }
+
+    .btn-score-minus {
+      flex: 1;
+      padding: 0.65rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* STATS: TIMEOUTS & SUBS (MAX 8) */
+    .team-stats {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .stat-card {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 20px;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background-color: #334155;
+      border: 1px solid #475569;
+      transition: background-color 0.2s;
+    }
+
+    .dot.used-to {
+      background-color: var(--accent-gold);
+      border-color: #eab308;
+    }
+
+    .dot.used-sub {
+      background-color: #38bdf8;
+      border-color: #0284c7;
+    }
+
+    .stat-btns {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .stat-btns button {
+      flex: 1;
+      padding: 0.25rem 0.35rem;
+      font-size: 0.78rem;
+    }
+
+    /* CENTER COLUMN */
+    .center-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 0.9rem 0.75rem;
+      min-width: 195px;
+      gap: 0.75rem;
+    }
+
+    .sets-display {
+      text-align: center;
+      width: 100%;
+    }
+
+    .sets-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .sets-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sets-divider {
+      color: var(--text-muted);
+      font-size: 2.2rem;
+    }
+
+    .current-set-badge {
+      margin-top: 0.5rem;
+      display: inline-block;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .match-status-banner {
+      width: 100%;
+      background-color: rgba(250, 204, 21, 0.14);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      border-radius: 8px;
+      padding: 0.45rem 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: none;
+    }
+
+    .match-status-banner.visible {
+      display: block;
+    }
+
+    .match-status-banner.draw {
+      background-color: rgba(56, 189, 248, 0.15);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .set-history {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      overflow-y: auto;
+      max-height: 240px;
+    }
+
+    .history-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      background-color: var(--bg-dark);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+    }
+
+    .center-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .center-actions button {
+      width: 100%;
+      padding: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    /* FOOTER / SHORTCUTS */
+    footer {
+      background-color: var(--bg-panel);
+      border-top: 1px solid var(--border-color);
+      padding: 0.4rem 1.25rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    kbd {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-family: monospace;
+      color: var(--text-main);
+      font-size: 0.74rem;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal h2 {
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.6rem;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-row label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    /* TIMEOUT POPUP CENTRALE GRANDE */
+    .timeout-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 1.5rem;
+    }
+
+    .timeout-backdrop.active {
+      display: flex;
+    }
+
+    .timeout-popup {
+      background-color: var(--bg-panel);
+      border: 4px solid var(--accent-gold);
+      border-radius: 28px;
+      padding: 2rem 3.5rem;
+      min-width: min(92vw, 560px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      text-align: center;
+    }
+
+    .timeout-popup.urgent {
+      border-color: #ef4444;
+      box-shadow: 0 0 55px rgba(239, 68, 68, 0.35);
+    }
+
+    .timeout-title {
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .timeout-popup.urgent .timeout-title {
+      color: #fca5a5;
+    }
+
+    .timeout-team {
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text-main);
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      padding: 0.3rem 1.1rem;
+      border-radius: 999px;
+    }
+
+    .timeout-big-seconds {
+      font-size: clamp(8rem, 22vw, 16rem);
+      font-weight: 900;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold);
+      margin: 0.35rem 0;
+      transition: color 0.15s ease;
+    }
+
+    .timeout-big-seconds.danger-time {
+      color: #ef4444;
+      animation: urgentPulse 0.85s infinite;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .timeout-close-btn {
+      margin-top: 0.5rem;
+      padding: 0.7rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 10px;
+      background-color: var(--bg-dark);
+      border: 2px solid var(--border-color);
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .center-panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-around;
+      }
+      .score-box {
+        min-height: 160px;
+        font-size: 7.5rem;
+      }
+      .logo-slot {
+        width: 48px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2c1.93 0 3.68.69 5.05 1.83-.94 1.38-2.36 2.48-4.05 3.05V4.06c-.33-.04-.66-.06-1-.06zm-2 .06v4.82c-1.69-.57-3.11-1.67-4.05-3.05C7.32 4.69 9.07 4 11 4c-.34 0-.67.02-1 .06zM4.26 14C4.1 13.36 4 12.69 4 12c0-1.66.51-3.2 1.38-4.48 1.25 1.72 3.12 2.98 5.31 3.4L8.24 15.2C6.53 15.05 5.14 14.6 4.26 14zm7.74 6c-2.61 0-4.92-1.26-6.38-3.2 1.24.33 2.57.42 3.92.21l2.46-4.26 2.46 4.26c1.35.21 2.68.12 3.92-.21C16.92 18.74 14.61 20 12 20zm3.76-4.8l-2.45-4.28c2.19-.42 4.06-1.68 5.31-3.4.87 1.28 1.38 2.82 1.38 4.48 0 .69-.1 1.36-.26 2-.88.6-2.27 1.05-3.98 1.2z"/></svg>
+      <span>VOLLEY SCOREBOARD</span>
+    </div>
+
+    <div class="controls-group">
+      <button id="btn-undo" title="Annulla ultima azione (Z)" disabled>↩ Annulla</button>
+      <button id="btn-swap" title="Inverti campo squadre (S)">⇄ Inverti Campo</button>
+      <button id="btn-settings">⚙ Regole</button>
+      <button id="btn-fullscreen" title="Schermo intero (F)">⛶ Schermo Intero</button>
+      <button id="btn-reset-set" class="btn-danger">Azzera Set</button>
+      <button id="btn-reset-match" class="btn-danger">Nuova Partita</button>
+    </div>
+  </header>
+
+  <main id="board">
+    <!-- SQUADRA SINISTRA -->
+    <section class="team-panel" id="panel-left">
+      <div class="team-header" id="header-left">
+        <div class="team-name-wrap">
+          <input type="color" class="color-picker" id="color-left" value="#ef4444" title="Cambia colore squadra">
+          <div class="logo-slot" id="logo-slot-left" title="Clicca per caricare il logo della squadra">
+            <img id="logo-img-left" alt="Logo squadra">
+            <div class="logo-placeholder">
+              <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              <span>LOGO</span>
+            </div>
+            <button type="button" class="logo-remove-btn" id="logo-remove-left" title="Rimuovi logo">✕</button>
+          </div>
+          <input type="file" id="logo-file-left" accept="image/*" hidden>
+          <input type="text" class="team-name-input" id="name-left" value="CASA" maxlength="20">
+        </div>
+        <button class="serve-badge" id="serve-left" title="Imposta battuta">
+          <span class="serve-icon">🏐</span>
+          <span class="serve-text">BATTUTA</span>
+        </button>
+      </div>
+
+      <div class="score-area">
+        <div class="score-box" id="score-box-left" title="Clicca per aggiungere punto">
+          <span class="set-point-tag" id="setpoint-left">SET POINT</span>
+          <span id="score-left">0</span>
+        </div>
+        <div class="score-actions">
+          <button class="btn-score-plus" id="plus-left">+1 PUNTO</button>
+          <button class="btn-score-minus" id="minus-left">-1</button>
+        </div>
+      </div>
+
+      <div class="team-stats">
+        <!-- TIMEOUT -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Timeout</span>
+            <span class="stat-value" id="to-count-left">0 / 2</span>
+          </div>
+          <div class="dots-row" id="to-dots-left"></div>
+          <div class="stat-btns">
+            <button id="to-plus-left">+ Timeout</button>
+            <button id="to-minus-left">-</button>
+          </div>
+        </div>
+
+        <!-- SOSTITUZIONI (8 CAMBI) -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Sostituzioni</span>
+            <span class="stat-value" id="sub-count-left">0 / 8</span>
+          </div>
+          <div class="dots-row" id="sub-dots-left"></div>
+          <div class="stat-btns">
+            <button id="sub-plus-left">+ Cambio</button>
+            <button id="sub-minus-left">-</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANNELLO CENTRALE -->
+    <aside class="center-panel">
+      <div class="sets-display">
+        <div class="sets-label">SET VINTI</div>
+        <div class="sets-box">
+          <span id="sets-left">0</span>
+          <span class="sets-divider">-</span>
+          <span id="sets-right">0</span>
+        </div>
+        <div class="current-set-badge" id="current-set-label">1° SET (a 25)</div>
+      </div>
+
+      <div class="match-status-banner" id="match-status-banner"></div>
+
+      <div class="set-history">
+        <div class="history-title">Parziali Set</div>
+        <div id="history-list"></div>
+      </div>
+
+      <div class="center-actions">
+        <button class="btn-primary" id="btn-close-set">✔ Chiudi Set</button>
+      </div>
+    </aside>
+
+    <!-- SQUADRA DESTRA -->
+    <section class="team-panel" id="panel-right">
+      <div class="team-header" id="header-right">
+        <div class="team-name-wrap">
+          <input type="color" class="color-picker" id="color-right" value="#3b82f6" title="Cambia colore squadra">
+          <div class="logo-slot" id="logo-slot-right" title="Clicca per caricare il logo della squadra">
+            <img id="logo-img-right" alt="Logo squadra">
+            <div class="logo-placeholder">
+              <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              <span>LOGO</span>
+            </div>
+            <button type="button" class="logo-remove-btn" id="logo-remove-right" title="Rimuovi logo">✕</button>
+          </div>
+          <input type="file" id="logo-file-right" accept="image/*" hidden>
+          <input type="text" class="team-name-input" id="name-right" value="OSPITI" maxlength="20">
+        </div>
+        <button class="serve-badge" id="serve-right" title="Imposta battuta">
+          <span class="serve-icon">🏐</span>
+          <span class="serve-text">BATTUTA</span>
+        </button>
+      </div>
+
+      <div class="score-area">
+        <div class="score-box" id="score-box-right" title="Clicca per aggiungere punto">
+          <span class="set-point-tag" id="setpoint-right">SET POINT</span>
+          <span id="score-right">0</span>
+        </div>
+        <div class="score-actions">
+          <button class="btn-score-plus" id="plus-right">+1 PUNTO</button>
+          <button class="btn-score-minus" id="minus-right">-1</button>
+        </div>
+      </div>
+
+      <div class="team-stats">
+        <!-- TIMEOUT -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Timeout</span>
+            <span class="stat-value" id="to-count-right">0 / 2</span>
+          </div>
+          <div class="dots-row" id="to-dots-right"></div>
+          <div class="stat-btns">
+            <button id="to-plus-right">+ Timeout</button>
+            <button id="to-minus-right">-</button>
+          </div>
+        </div>
+
+        <!-- SOSTITUZIONI (8 CAMBI) -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Sostituzioni</span>
+            <span class="stat-value" id="sub-count-right">0 / 8</span>
+          </div>
+          <div class="dots-row" id="sub-dots-right"></div>
+          <div class="stat-btns">
+            <button id="sub-plus-right">+ Cambio</button>
+            <button id="sub-minus-right">-</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP GRANDE TIMER TIMEOUT -->
+  <div class="timeout-backdrop" id="timeout-backdrop">
+    <div class="timeout-popup" id="timeout-popup">
+      <div class="timeout-title">⏱ TIMEOUT</div>
+      <div class="timeout-team" id="timeout-team-label">SQUADRA</div>
+      <div class="timeout-big-seconds" id="timeout-seconds">30</div>
+      <button class="timeout-close-btn" id="btn-stop-timeout">Chiudi Timeout</button>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      Tasti rapidi: <kbd>Q</kbd> / <kbd>A</kbd> (+1 / -1 Sinistra) &bull;
+      <kbd>P</kbd> / <kbd>L</kbd> (+1 / -1 Destra) &bull;
+      <kbd>S</kbd> Inverti campo &bull;
+      <kbd>Z</kbd> Annulla &bull;
+      <kbd>F</kbd> Schermo intero
+    </div>
+    <div>Salvataggio automatico attivo</div>
+  </footer>
+
+  <!-- MODALE IMPOSTAZIONI -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h2>Regole Partita</h2>
+      <div class="form-grid">
+        <div class="form-row" style="grid-column: span 2;">
+          <label for="cfg-format">Formato Incontro</label>
+          <select id="cfg-format">
+            <option value="3">Al meglio dei 5 set (3 su 5)</option>
+            <option value="2">Al meglio dei 3 set (2 su 3)</option>
+            <option value="3_fixed">3 Set fissi (Giovanile)</option>
+            <option value="4_fixed">4 Set fissi (4-0 / 3-1 vittoria, 2-2 pareggio)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="cfg-set-points">Punti Set Standard</label>
+          <input type="number" id="cfg-set-points" min="5" max="50" value="25">
+        </div>
+        <div class="form-row">
+          <label for="cfg-tie-points">Punti Tie-Break</label>
+          <input type="number" id="cfg-tie-points" min="5" max="50" value="15">
+        </div>
+        <div class="form-row">
+          <label for="cfg-win-by-two">Scarto di 2 punti</label>
+          <select id="cfg-win-by-two">
+            <option value="true">Sì (Regola standard)</option>
+            <option value="false">No (Punto secco)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="cfg-max-subs">Max Sostituzioni per Set</label>
+          <input type="number" id="cfg-max-subs" min="1" max="15" value="8">
+        </div>
+        <div class="form-row">
+          <label for="cfg-max-to">Max Timeout per Set</label>
+          <input type="number" id="cfg-max-to" min="0" max="5" value="2">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-settings">Annulla</button>
+        <button class="btn-primary" id="btn-save-settings">Salva Regole</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'volley_scoreboard_state_v1';
+
+    const defaultState = () => ({
+      teams: {
+        A: { name: 'CASA', color: '#ef4444', logo: null, score: 0, sets: 0, timeouts: 0, subs: 0 },
+        B: { name: 'OSPITI', color: '#3b82f6', logo: null, score: 0, sets: 0, timeouts: 0, subs: 0 }
+      },
+      swapped: false, // false: A a sinistra, B a destra | true: B a sinistra, A a destra
+      serving: 'A',   // 'A' | 'B' | null
+      setHistory: [], // [{ setNum, scoreA, scoreB, winner }]
+      config: {
+        format: '3',      // '3' (3 su 5), '2' (2 su 3), '3_fixed' (3 set fissi), '4_fixed' (4 set fissi)
+        setPoints: 25,
+        tiePoints: 15,
+        winByTwo: true,
+        maxSubs: 8,
+        maxTo: 2
+      }
+    });
+
+    let state = loadState();
+    let undoStack = [];
+    let timeoutInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            teams: {
+              A: { ...def.teams.A, ...(parsed.teams?.A || {}) },
+              B: { ...def.teams.B, ...(parsed.teams?.B || {}) }
+            },
+            config: { ...def.config, ...(parsed.config || {}) }
+          };
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Impossibile salvare lo stato in localStorage:', e);
+      }
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(state)));
+      if (undoStack.length > 40) undoStack.shift();
+      document.getElementById('btn-undo').disabled = false;
+    }
+
+    function undo() {
+      if (undoStack.length === 0) return;
+      state = undoStack.pop();
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      saveState();
+      render();
+    }
+
+    function getSideTeamKey(side) {
+      if (side === 'left') return state.swapped ? 'B' : 'A';
+      return state.swapped ? 'A' : 'B';
+    }
+
+    function getCurrentSetNumber() {
+      return state.setHistory.length + 1;
+    }
+
+    function isTieBreak() {
+      const setNum = getCurrentSetNumber();
+      if (state.config.format === '3' && setNum === 5) return true;
+      if (state.config.format === '2' && setNum === 3) return true;
+      return false;
+    }
+
+    function getTargetPoints() {
+      return isTieBreak() ? state.config.tiePoints : state.config.setPoints;
+    }
+
+    function getMatchOutcome() {
+      const setsA = state.teams.A.sets;
+      const setsB = state.teams.B.sets;
+      const played = state.setHistory.length;
+      const fmt = state.config.format;
+
+      if (fmt === '3') {
+        if (setsA >= 3) return { finished: true, type: 'win', winner: 'A' };
+        if (setsB >= 3) return { finished: true, type: 'win', winner: 'B' };
+      } else if (fmt === '2') {
+        if (setsA >= 2) return { finished: true, type: 'win', winner: 'A' };
+        if (setsB >= 2) return { finished: true, type: 'win', winner: 'B' };
+      } else if (fmt === '3_fixed') {
+        if (played >= 3) {
+          if (setsA > setsB) return { finished: true, type: 'win', winner: 'A' };
+          if (setsB > setsA) return { finished: true, type: 'win', winner: 'B' };
+          return { finished: true, type: 'draw', winner: null };
+        }
+      } else if (fmt === '4_fixed') {
+        if (played >= 4) {
+          if (setsA > setsB) return { finished: true, type: 'win', winner: 'A' };
+          if (setsB > setsA) return { finished: true, type: 'win', winner: 'B' };
+          return { finished: true, type: 'draw', winner: null };
+        }
+      }
+      return { finished: false, type: null, winner: null };
+    }
+
+    function checkSetWinner() {
+      const target = getTargetPoints();
+      const sA = state.teams.A.score;
+      const sB = state.teams.B.score;
+      const diff = Math.abs(sA - sB);
+
+      if (sA >= target && (!state.config.winByTwo || diff >= 2)) return 'A';
+      if (sB >= target && (!state.config.winByTwo || diff >= 2)) return 'B';
+      return null;
+    }
+
+    function isSetPoint(teamKey) {
+      if (getMatchOutcome().finished) return false;
+      const otherKey = teamKey === 'A' ? 'B' : 'A';
+      const target = getTargetPoints();
+      const s = state.teams[teamKey].score;
+      const o = state.teams[otherKey].score;
+
+      if (s < target - 1) return false;
+      if (!state.config.winByTwo) return s === target - 1;
+      return (s + 1 >= target) && ((s + 1) - o >= 2);
+    }
+
+    function addPoint(side) {
+      if (getMatchOutcome().finished) return;
+      const teamKey = getSideTeamKey(side);
+      pushUndo();
+      state.teams[teamKey].score += 1;
+      state.serving = teamKey; // Cambio palla automatico
+      saveState();
+      render();
+
+      const winner = checkSetWinner();
+      if (winner) {
+        setTimeout(() => {
+          const wName = state.teams[winner].name;
+          const nextSetsA = state.teams.A.sets + (winner === 'A' ? 1 : 0);
+          const nextSetsB = state.teams.B.sets + (winner === 'B' ? 1 : 0);
+          const nextPlayed = state.setHistory.length + 1;
+          const fmt = state.config.format;
+
+          let willFinishMatch = false;
+          if (fmt === '3' && (nextSetsA >= 3 || nextSetsB >= 3)) willFinishMatch = true;
+          if (fmt === '2' && (nextSetsA >= 2 || nextSetsB >= 2)) willFinishMatch = true;
+          if (fmt === '3_fixed' && nextPlayed >= 3) willFinishMatch = true;
+          if (fmt === '4_fixed' && nextPlayed >= 4) willFinishMatch = true;
+
+          const promptMsg = willFinishMatch
+            ? `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!
+Vuoi chiudere il set e terminare l'incontro (${nextSetsA} - ${nextSetsB})?`
+            : `Set ${getCurrentSetNumber()} vinto da ${wName} (${state.teams.A.score} - ${state.teams.B.score})!
+Vuoi chiudere il set e passare al successivo?`;
+
+          if (confirm(promptMsg)) {
+            closeCurrentSet(winner);
+          }
+        }, 120);
+      }
+    }
+
+    function removePoint(side) {
+      const teamKey = getSideTeamKey(side);
+      if (state.teams[teamKey].score <= 0) return;
+      pushUndo();
+      state.teams[teamKey].score -= 1;
+      saveState();
+      render();
+    }
+
+    function setServing(side) {
+      const teamKey = getSideTeamKey(side);
+      pushUndo();
+      state.serving = state.serving === teamKey ? null : teamKey;
+      saveState();
+      render();
+    }
+
+    function changeTimeout(side, delta) {
+      const teamKey = getSideTeamKey(side);
+      const nextVal = state.teams[teamKey].timeouts + delta;
+      if (nextVal < 0 || nextVal > state.config.maxTo) return;
+      pushUndo();
+      state.teams[teamKey].timeouts = nextVal;
+      saveState();
+      render();
+      if (delta > 0) startTimeoutTimer(30, state.teams[teamKey].name);
+    }
+
+    function changeSub(side, delta) {
+      const teamKey = getSideTeamKey(side);
+      const nextVal = state.teams[teamKey].subs + delta;
+      if (nextVal < 0 || nextVal > state.config.maxSubs) return;
+      pushUndo();
+      state.teams[teamKey].subs = nextVal;
+      saveState();
+      render();
+    }
+
+    function swapSides() {
+      pushUndo();
+      state.swapped = !state.swapped;
+      saveState();
+      render();
+    }
+
+    function closeCurrentSet(forcedWinner = null) {
+      if (getMatchOutcome().finished) return;
+      const sA = state.teams.A.score;
+      const sB = state.teams.B.score;
+      if (sA === 0 && sB === 0 && !forcedWinner) {
+        alert('Il punteggio è 0 - 0.');
+        return;
+      }
+
+      const winner = forcedWinner || (sA >= sB ? 'A' : 'B');
+      pushUndo();
+
+      state.setHistory.push({
+        setNum: getCurrentSetNumber(),
+        scoreA: sA,
+        scoreB: sB,
+        winner
+      });
+
+      state.teams[winner].sets += 1;
+
+      // Reset punteggi, timeout e cambi per il nuovo set
+      state.teams.A.score = 0;
+      state.teams.B.score = 0;
+      state.teams.A.timeouts = 0;
+      state.teams.B.timeouts = 0;
+      state.teams.A.subs = 0;
+      state.teams.B.subs = 0;
+
+      const outcome = getMatchOutcome();
+      if (!outcome.finished) {
+        // Inversione campo automatica tra un set e l'altro
+        state.swapped = !state.swapped;
+      }
+
+      stopTimeoutTimer();
+      saveState();
+      render();
+
+      if (outcome.finished) {
+        setTimeout(() => {
+          if (outcome.type === 'draw') {
+            alert(`PARTITA TERMINATA IN PAREGGIO (${state.teams.A.sets} - ${state.teams.B.sets})!`);
+          } else {
+            const winTeam = state.teams[outcome.winner].name;
+            alert(`PARTITA TERMINATA!
+Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
+          }
+        }, 120);
+      }
+    }
+
+    function resetCurrentSet() {
+      if (!confirm('Vuoi azzerare punteggio, timeout e sostituzioni del set corrente?')) return;
+      pushUndo();
+      state.teams.A.score = 0;
+      state.teams.B.score = 0;
+      state.teams.A.timeouts = 0;
+      state.teams.B.timeouts = 0;
+      state.teams.A.subs = 0;
+      state.teams.B.subs = 0;
+      stopTimeoutTimer();
+      saveState();
+      render();
+    }
+
+    function resetMatch() {
+      if (!confirm('Vuoi iniziare una nuova partita azzerando tutti i set e i punteggi?')) return;
+      const keptConfig = { ...state.config };
+      const keptIdentity = {
+        A: { name: state.teams.A.name, color: state.teams.A.color, logo: state.teams.A.logo },
+        B: { name: state.teams.B.name, color: state.teams.B.color, logo: state.teams.B.logo }
+      };
+      state = defaultState();
+      state.config = keptConfig;
+      state.teams.A.name = keptIdentity.A.name;
+      state.teams.A.color = keptIdentity.A.color;
+      state.teams.A.logo = keptIdentity.A.logo;
+      state.teams.B.name = keptIdentity.B.name;
+      state.teams.B.color = keptIdentity.B.color;
+      state.teams.B.logo = keptIdentity.B.logo;
+      undoStack = [];
+      document.getElementById('btn-undo').disabled = true;
+      stopTimeoutTimer();
+      saveState();
+      render();
+    }
+
+    // Ridimensiona il logo a max 220px per mantenerlo nitido su TV ma leggero per il salvataggio locale
+    function resizeLogoImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 220;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/png'));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateTimeoutDisplay(seconds) {
+      const label = document.getElementById('timeout-seconds');
+      const popup = document.getElementById('timeout-popup');
+      label.textContent = seconds;
+
+      if (seconds <= 5) {
+        label.classList.add('danger-time');
+        popup.classList.add('urgent');
+      } else {
+        label.classList.remove('danger-time');
+        popup.classList.remove('urgent');
+      }
+    }
+
+    function startTimeoutTimer(seconds = 30, teamName = '') {
+      stopTimeoutTimer();
+      let remaining = seconds;
+      const backdrop = document.getElementById('timeout-backdrop');
+      const teamLabel = document.getElementById('timeout-team-label');
+
+      teamLabel.textContent = teamName ? teamName.toUpperCase() : 'SQUADRA';
+      updateTimeoutDisplay(remaining);
+      backdrop.classList.add('active');
+
+      timeoutInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining < 0) {
+          stopTimeoutTimer();
+        } else {
+          updateTimeoutDisplay(remaining);
+        }
+      }, 1000);
+    }
+
+    function stopTimeoutTimer() {
+      if (timeoutInterval) {
+        clearInterval(timeoutInterval);
+        timeoutInterval = null;
+      }
+      document.getElementById('timeout-backdrop').classList.remove('active');
+      document.getElementById('timeout-seconds').classList.remove('danger-time');
+      document.getElementById('timeout-popup').classList.remove('urgent');
+    }
+
+    function renderDots(containerId, used, max, activeClass) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      for (let i = 0; i < max; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (i < used ? ' ' + activeClass : '');
+        container.appendChild(dot);
+      }
+    }
+
+    function renderSide(side, matchFinished) {
+      const key = getSideTeamKey(side);
+      const team = state.teams[key];
+      const panel = document.getElementById(`panel-${side}`);
+
+      panel.style.setProperty('--team-color', team.color);
+      document.getElementById(`color-${side}`).value = team.color;
+      document.getElementById(`name-${side}`).value = team.name;
+      document.getElementById(`score-${side}`).textContent = team.score;
+      document.getElementById(`sets-${side}`).textContent = team.sets;
+
+      // Logo squadra
+      const logoSlot = document.getElementById(`logo-slot-${side}`);
+      const logoImg = document.getElementById(`logo-img-${side}`);
+      if (team.logo) {
+        logoSlot.classList.add('has-logo');
+        logoImg.src = team.logo;
+        logoSlot.title = 'Clicca per cambiare il logo';
+      } else {
+        logoSlot.classList.remove('has-logo');
+        logoImg.removeAttribute('src');
+        logoSlot.title = 'Clicca per caricare il logo della squadra';
+      }
+
+      // Battuta
+      if (state.serving === key && !matchFinished) {
+        panel.classList.add('serving');
+      } else {
+        panel.classList.remove('serving');
+      }
+
+      // Pulsanti punto disabilitati se partita finita
+      document.getElementById(`plus-${side}`).disabled = matchFinished;
+
+      // Set point
+      const spEl = document.getElementById(`setpoint-${side}`);
+      if (isSetPoint(key)) {
+        spEl.classList.add('visible');
+      } else {
+        spEl.classList.remove('visible');
+      }
+
+      // Timeout
+      document.getElementById(`to-count-${side}`).textContent = `${team.timeouts} / ${state.config.maxTo}`;
+      renderDots(`to-dots-${side}`, team.timeouts, state.config.maxTo, 'used-to');
+      document.getElementById(`to-plus-${side}`).disabled = matchFinished || team.timeouts >= state.config.maxTo;
+      document.getElementById(`to-minus-${side}`).disabled = team.timeouts <= 0;
+
+      // Sostituzioni
+      document.getElementById(`sub-count-${side}`).textContent = `${team.subs} / ${state.config.maxSubs}`;
+      renderDots(`sub-dots-${side}`, team.subs, state.config.maxSubs, 'used-sub');
+      document.getElementById(`sub-plus-${side}`).disabled = matchFinished || team.subs >= state.config.maxSubs;
+      document.getElementById(`sub-minus-${side}`).disabled = team.subs <= 0;
+    }
+
+    function render() {
+      const outcome = getMatchOutcome();
+      renderSide('left', outcome.finished);
+      renderSide('right', outcome.finished);
+
+      const setNum = getCurrentSetNumber();
+      const target = getTargetPoints();
+      const setLabelEl = document.getElementById('current-set-label');
+      const statusBanner = document.getElementById('match-status-banner');
+      const closeSetBtn = document.getElementById('btn-close-set');
+
+      if (outcome.finished) {
+        setLabelEl.textContent = 'INCONTRO TERMINATO';
+        closeSetBtn.disabled = true;
+        statusBanner.classList.add('visible');
+        if (outcome.type === 'draw') {
+          statusBanner.classList.add('draw');
+          statusBanner.textContent = `🤝 PAREGGIO (${state.teams.A.sets} - ${state.teams.B.sets})`;
+        } else {
+          statusBanner.classList.remove('draw');
+          statusBanner.textContent = `🏆 VINCE ${state.teams[outcome.winner].name}`;
+        }
+      } else {
+        closeSetBtn.disabled = false;
+        statusBanner.classList.remove('visible', 'draw');
+        let suffix = '';
+        if (state.config.format === '3_fixed') suffix = ' / 3';
+        if (state.config.format === '4_fixed') suffix = ' / 4';
+        const label = isTieBreak()
+          ? `${setNum}° SET - TIE-BREAK (a ${target})`
+          : `${setNum}° SET${suffix} (a ${target})`;
+        setLabelEl.textContent = label;
+      }
+
+      // Storico parziali (rispettando l'ordine visivo corrente Sinistra - Destra)
+      const histList = document.getElementById('history-list');
+      histList.innerHTML = '';
+      state.setHistory.forEach(item => {
+        const leftScore = state.swapped ? item.scoreB : item.scoreA;
+        const rightScore = state.swapped ? item.scoreA : item.scoreB;
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        row.innerHTML = `<span>Set ${item.setNum}</span><span>${leftScore} - ${rightScore}</span>`;
+        histList.appendChild(row);
+      });
+    }
+
+    // EVENT LISTENERS
+    ['left', 'right'].forEach(side => {
+      document.getElementById(`score-box-${side}`).addEventListener('click', () => addPoint(side));
+      document.getElementById(`plus-${side}`).addEventListener('click', () => addPoint(side));
+      document.getElementById(`minus-${side}`).addEventListener('click', () => removePoint(side));
+      document.getElementById(`serve-${side}`).addEventListener('click', () => setServing(side));
+
+      document.getElementById(`to-plus-${side}`).addEventListener('click', () => changeTimeout(side, 1));
+      document.getElementById(`to-minus-${side}`).addEventListener('click', () => changeTimeout(side, -1));
+
+      document.getElementById(`sub-plus-${side}`).addEventListener('click', () => changeSub(side, 1));
+      document.getElementById(`sub-minus-${side}`).addEventListener('click', () => changeSub(side, -1));
+
+      document.getElementById(`name-${side}`).addEventListener('input', (e) => {
+        const key = getSideTeamKey(side);
+        state.teams[key].name = e.target.value;
+        saveState();
+        render();
+      });
+
+      document.getElementById(`color-${side}`).addEventListener('input', (e) => {
+        const key = getSideTeamKey(side);
+        state.teams[key].color = e.target.value;
+        saveState();
+        render();
+      });
+
+      // Gestione caricamento e rimozione logo squadra
+      const logoSlot = document.getElementById(`logo-slot-${side}`);
+      const logoFile = document.getElementById(`logo-file-${side}`);
+      const logoRemove = document.getElementById(`logo-remove-${side}`);
+
+      logoSlot.addEventListener('click', (e) => {
+        if (e.target === logoRemove) return;
+        logoFile.click();
+      });
+
+      logoFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        resizeLogoImage(file, (dataUrl) => {
+          pushUndo();
+          const key = getSideTeamKey(side);
+          state.teams[key].logo = dataUrl;
+          saveState();
+          render();
+          logoFile.value = '';
+        });
+      });
+
+      logoRemove.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pushUndo();
+        const key = getSideTeamKey(side);
+        state.teams[key].logo = null;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', undo);
+    document.getElementById('btn-swap').addEventListener('click', swapSides);
+    document.getElementById('btn-close-set').addEventListener('click', () => closeCurrentSet());
+    document.getElementById('btn-reset-set').addEventListener('click', resetCurrentSet);
+    document.getElementById('btn-reset-match').addEventListener('click', resetMatch);
+    document.getElementById('btn-stop-timeout').addEventListener('click', stopTimeoutTimer);
+
+    // Fullscreen
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Settings Modal
+    const modal = document.getElementById('settings-modal');
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('cfg-format').value = state.config.format;
+      document.getElementById('cfg-set-points').value = state.config.setPoints;
+      document.getElementById('cfg-tie-points').value = state.config.tiePoints;
+      document.getElementById('cfg-win-by-two').value = String(state.config.winByTwo);
+      document.getElementById('cfg-max-subs').value = state.config.maxSubs;
+      document.getElementById('cfg-max-to').value = state.config.maxTo;
+      modal.classList.add('open');
+    });
+
+    document.getElementById('btn-cancel-settings').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      pushUndo();
+      state.config.format = document.getElementById('cfg-format').value;
+      state.config.setPoints = Math.max(1, parseInt(document.getElementById('cfg-set-points').value, 10) || 25);
+      state.config.tiePoints = Math.max(1, parseInt(document.getElementById('cfg-tie-points').value, 10) || 15);
+      state.config.winByTwo = document.getElementById('cfg-win-by-two').value === 'true';
+      state.config.maxSubs = Math.max(0, parseInt(document.getElementById('cfg-max-subs').value, 10) || 8);
+      state.config.maxTo = Math.max(0, parseInt(document.getElementById('cfg-max-to').value, 10) || 2);
+      saveState();
+      render();
+      modal.classList.remove('open');
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const key = e.key.toLowerCase();
+      if (key === 'q') addPoint('left');
+      else if (key === 'a') removePoint('left');
+      else if (key === 'p') addPoint('right');
+      else if (key === 'l') removePoint('right');
+      else if (key === 's') swapSides();
+      else if (key === 'z') undo();
+      else if (key === 'f') document.getElementById('btn-fullscreen').click();
+    });
+
+    // Init
+    render();
+  </script>
+</body>
+</html>
