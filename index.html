@@ -1605,9 +1605,12 @@ Vuoi chiudere il set e passare al successivo?`;
       if (nextVal < 0 || nextVal > state.config.maxTo) return;
       pushUndo();
       state.teams[teamKey].timeouts = nextVal;
+      if (delta > 0) {
+        activeTimeoutPayload = { active: true, duration: 30, teamName: state.teams[teamKey].name };
+        _origStartTimeout(30, state.teams[teamKey].name);
+      }
       saveState();
       render();
-      if (delta > 0) startTimeoutTimer(30, state.teams[teamKey].name);
     }
 
     function changeSub(side, delta) {
@@ -2046,7 +2049,7 @@ Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
 
     const _origStartTimeout = startTimeoutTimer;
     startTimeoutTimer = function(seconds = 30, teamName = '') {
-      activeTimeoutPayload = { active: true, startedAt: Date.now(), duration: seconds, teamName };
+      activeTimeoutPayload = { active: true, duration: seconds, teamName };
       _origStartTimeout(seconds, teamName);
       broadcastToTvs();
     };
@@ -2103,8 +2106,7 @@ Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
         _origStopTimeout();
         return;
       }
-      const elapsed = Math.floor((Date.now() - timeoutData.startedAt) / 1000);
-      const remaining = Math.max(0, timeoutData.duration - elapsed);
+      const remaining = typeof timeoutData.duration === 'number' ? timeoutData.duration : 30;
       if (remaining > 0) {
         _origStartTimeout(remaining, timeoutData.teamName);
       } else {

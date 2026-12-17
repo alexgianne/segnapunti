@@ -1,4 +1,4 @@
-const CACHE_NAME = 'volley-scoreboard-pwa-v4';
+const CACHE_NAME = 'volley-scoreboard-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
