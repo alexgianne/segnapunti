@@ -2114,6 +2114,9 @@ Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
       }
     }
 
+    let lastTvTimeouts = { A: 0, B: 0 };
+    let tvFirstSync = true;
+
     function initTvClient(code) {
       document.body.classList.add('tv-mode');
       const dot = document.getElementById('tv-status-dot');
@@ -2145,9 +2148,32 @@ Vince ${winTeam} (${state.teams.A.sets} - ${state.teams.B.sets})!`);
 
           conn.on('data', (data) => {
             if (data && data.type === 'SYNC_STATE' && data.state) {
+              const prevA = lastTvTimeouts.A;
+              const prevB = lastTvTimeouts.B;
+
               state = data.state;
+              const nextA = state.teams.A.timeouts;
+              const nextB = state.teams.B.timeouts;
+
+              lastTvTimeouts.A = nextA;
+              lastTvTimeouts.B = nextB;
+
               render();
-              applyRemoteTimeout(data.timeout);
+
+              if (tvFirstSync) {
+                tvFirstSync = false;
+                return;
+              }
+
+              if (nextA > prevA) {
+                _origStartTimeout(30, state.teams.A.name);
+              } else if (nextB > prevB) {
+                _origStartTimeout(30, state.teams.B.name);
+              } else if (nextA === 0 && nextB === 0 && (prevA > 0 || prevB > 0)) {
+                _origStopTimeout();
+              } else if (data.timeout && data.timeout.active === false) {
+                _origStopTimeout();
+              }
             }
           });
 
